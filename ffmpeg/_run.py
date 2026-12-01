@@ -24,6 +24,13 @@ except ImportError:
 
 
 class Error(Exception):
+    """Exception raised when an ffmpeg or ffprobe command exits non-zero.
+
+    Attributes:
+        stdout: Captured stdout bytes when stdout was piped, else ``None``.
+        stderr: Captured stderr bytes when stderr was piped, else ``None``.
+    """
+
     def __init__(self, cmd, stdout, stderr):
         super(Error, self).__init__(
             '{} error (see stderr output for detail)'.format(cmd)
@@ -320,6 +327,12 @@ def run(
             ``overwrite_output=True``).
 
     Returns: (out, err) tuple containing captured stdout and stderr data.
+
+    Raises:
+        :class:`ffmpeg.Error`: if ffmpeg returns a non-zero exit code.
+            When ``capture_stdout`` or ``capture_stderr`` is True, the
+            captured bytes are available on the ``stdout`` and
+            ``stderr`` attributes of the exception (otherwise ``None``).
     """
     process = run_async(
         stream_spec,
