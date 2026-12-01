@@ -415,6 +415,79 @@ def test_filter_normal_arg_escape():
         assert expected == actual
 
 
+def test_filter_positional_arg_escape():
+    """Test string escaping of positional filter args (e.g. ``subtitles`` path)."""
+
+    def _get_subtitles_arg_repr(value):
+        args = (
+            ffmpeg.input('in')
+            .filter('subtitles', 'a{}b'.format(value))
+            .output('out')
+            .get_args()
+        )
+        assert args[:3] == ['-i', 'in', '-filter_complex']
+        assert args[4:] == ['-map', '[s0]', 'out']
+        match = re.match(
+            r'\[0\]subtitles=a((.|\n)*)b\[s0\]',
+            args[3],
+            re.MULTILINE,
+        )
+        assert match is not None, 'Invalid -filter_complex arg: {!r}'.format(args[3])
+        return match.group(1)
+
+    expected_backslash_counts = {
+        'x': 0,
+        '\'': 3,
+        '\\': 3,
+        '%': 0,
+        ':': 2,
+        ',': 1,
+        '[': 1,
+        ']': 1,
+        ';': 1,
+        '=': 2,
+        '\n': 0,
+    }
+    for ch, expected_backslash_count in list(expected_backslash_counts.items()):
+        expected = '{}{}'.format('\\' * expected_backslash_count, ch)
+        actual = _get_subtitles_arg_repr(ch)
+        assert expected == actual
+
+
+def test_filter_subtitles_drive_path_escape():
+    positional_args = (
+        ffmpeg.input('C:/Users/test/1_1_1.mp4')
+        .filter('subtitles', 'C:/Users/test/1_1_1.srt')
+        .output('C:/Users/test/output.mp4')
+        .get_args()
+    )
+    assert positional_args == [
+        '-i',
+        'C:/Users/test/1_1_1.mp4',
+        '-filter_complex',
+        '[0]subtitles=C\\\\:/Users/test/1_1_1.srt[s0]',
+        '-map',
+        '[s0]',
+        'C:/Users/test/output.mp4',
+    ]
+
+    kwarg_args = (
+        ffmpeg.input('C:/Users/test/1_1_1.mp4')
+        .filter('subtitles', filename='C:/Users/test/1_1_1.srt')
+        .output('C:/Users/test/output.mp4')
+        .get_args()
+    )
+    assert kwarg_args == [
+        '-i',
+        'C:/Users/test/1_1_1.mp4',
+        '-filter_complex',
+        '[0]subtitles=filename=C\\\\:/Users/test/1_1_1.srt[s0]',
+        '-map',
+        '[s0]',
+        'C:/Users/test/output.mp4',
+    ]
+
+
 def test_filter_text_arg_str_escape():
     """Test string escaping of normal filter args (e.g. ``text`` param of ``drawtext``
     filter).
