@@ -819,3 +819,16 @@ def test__multi_output_edge_label_order():
     out1, out2 = get_filter_complex_outputs(flt_cmpl, 'scale2ref')
     assert out1 == get_filter_complex_input(flt_cmpl, 'scale')
     assert out2 == get_filter_complex_input(flt_cmpl, 'hflip')
+
+
+@pytest.mark.parametrize('thickness, suffix', [(0, ':t=0'), (None, '')])
+def test_drawbox_thickness(thickness, suffix):
+    args = (
+        ffmpeg.input('in.mp4')
+        .drawbox(10, 20, 30, 40, 'red', thickness=thickness)
+        .output('out.mp4')
+        .get_args()
+    )
+    assert args[args.index('-filter_complex') + 1] == (
+        '[0]drawbox=10:20:30:40:red{}[s0]'.format(suffix)
+    )
