@@ -228,7 +228,7 @@ def drawbox(stream, x, y, width, height, color, thickness=None, **kwargs):
 
     Official documentation: `drawbox <https://ffmpeg.org/ffmpeg-filters.html#drawbox>`__
     """
-    if thickness:
+    if thickness is not None:
         kwargs['t'] = thickness
     return FilterNode(
         stream, drawbox.__name__, args=[x, y, width, height, color], kwargs=kwargs
