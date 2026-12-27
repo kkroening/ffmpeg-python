@@ -756,6 +756,23 @@ def test__probe_timeout():
     assert 'timed out after 0 seconds' in str(excinfo.value)
 
 
+@pytest.mark.skipif(sys.version_info < (3, 3), reason='requires python3.3 or higher')
+def test__probe_timeout_cleans_up_process(mocker):
+    process = mocker.patch.object(subprocess, 'Popen').return_value
+    timeout = subprocess.TimeoutExpired('ffprobe', 1)
+    process.communicate.side_effect = [timeout, (b'', b'')]
+
+    with pytest.raises(subprocess.TimeoutExpired) as excinfo:
+        ffmpeg.probe(TEST_INPUT_FILE1, timeout=1)
+
+    assert excinfo.value is timeout
+    assert process.method_calls == [
+        mock.call.communicate(timeout=1),
+        mock.call.kill(),
+        mock.call.communicate(),
+    ]
+
+
 def test__probe__exception():
     with pytest.raises(ffmpeg.Error) as excinfo:
         ffmpeg.probe(BOGUS_INPUT_FILE)
