@@ -165,6 +165,16 @@ Arguments with special names such as `-qscale:v` (variable bitrate), `-b:v` (con
 )
 ```
 
+**Options without a value**
+
+Pass `None` for a flag such as `-copyts` or `-shortest`. Passing `True` or `1` adds an extra argument that FFmpeg can interpret as an output filename.
+
+```python
+stream = ffmpeg.input('in.mp4').output('out.mp4', copyts=None)
+print(stream.get_args())
+# ['-i', 'in.mp4', '-copyts', 'out.mp4']
+```
+
 **Multiple inputs:**
 
 Filters that take multiple input streams can be used by passing the input streams as an array to `ffmpeg.filter`:

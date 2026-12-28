@@ -137,6 +137,11 @@ def test__get_args__simple():
     assert out_file.get_args() == ['-i', 'dummy.mp4', 'dummy2.mp4']
 
 
+def test_output_flag_without_value():
+    stream = ffmpeg.input('in.mp4').output('out.mp4', copyts=None)
+    assert stream.get_args() == ['-i', 'in.mp4', '-copyts', 'out.mp4']
+
+
 def test_global_args():
     out_file = (
         ffmpeg.input('dummy.mp4')
