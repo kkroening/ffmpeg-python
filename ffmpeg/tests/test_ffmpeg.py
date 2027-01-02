@@ -336,6 +336,13 @@ def test_filter_concat__wrong_stream_count():
     )
 
 
+def test_colorchannelmixer_positional_args():
+    source = ffmpeg.input('in.mp4')
+    mixed = source.colorchannelmixer(0.3, 0.5, 0.2, gg=0.75)
+    expected = source.filter('colorchannelmixer', 0.3, 0.5, 0.2, gg=0.75)
+    assert mixed.output('out.mp4').get_args() == expected.output('out.mp4').get_args()
+
+
 def test_filter_asplit():
     out = _get_complex_filter_asplit_example()
     args = out.get_args()

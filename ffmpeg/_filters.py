@@ -488,7 +488,9 @@ def colorchannelmixer(stream, *args, **kwargs):
 
     Official documentation: `colorchannelmixer <https://ffmpeg.org/ffmpeg-filters.html#colorchannelmixer>`__
     """
-    return FilterNode(stream, colorchannelmixer.__name__, kwargs=kwargs).stream()
+    return FilterNode(
+        stream, colorchannelmixer.__name__, args=args, kwargs=kwargs
+    ).stream()
 
 
 __all__ = [
